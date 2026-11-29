@@ -1,0 +1,37 @@
+#!/bin/sh
+
+DIR="$HOME/Pictures/wallpapers"
+STATE="$HOME/.cache/current_wall"
+mkdir -p "$HOME/.cache"
+
+WALLS=$(find "$DIR" -maxdepth 1 -type f \( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \) | sort)
+[ -z "$WALLS" ] && exit 1
+
+TOTAL=$(printf "%s\n" "$WALLS" | wc -l)
+CUR=$(cat "$STATE" 2>/dev/null)
+IDX=$(printf "%s\n" "$WALLS" | grep -nxF "$CUR" | cut -d: -f1)
+[ -z "$IDX" ] && IDX=1
+
+case "$1" in
+    next)
+        IDX=$((IDX + 1))
+        [ "$IDX" -gt "$TOTAL" ] && IDX=1
+        ;;
+    prev)
+        IDX=$((IDX - 1))
+        [ "$IDX" -lt 1 ] && IDX=$TOTAL
+        ;;
+esac
+
+TARGET=$(printf "%s\n" "$WALLS" | sed -n "${IDX}p")
+echo "$TARGET" > "$STATE"
+feh --bg-fill "$TARGET"
+
+if command -v wallust >/dev/null 2>&1; then
+    wallust run -q "$TARGET"
+elif command -v wal >/dev/null 2>&1; then
+    wal -q -n -i "$TARGET"
+fi
+
+[ -f "$HOME/.Xresources" ] && xrdb -merge "$HOME/.Xresources"
+pkill -USR1 -x dwm 2>/dev/null || true
