@@ -19,10 +19,10 @@ fi
 if ! grep -Fq "$WALL_BIN next" "$SXHKD_CFG" 2>/dev/null; then
     cat << EOF >> "$SXHKD_CFG"
 
-super + w
+super + Right
     $WALL_BIN next
 
-super + shift + w
+super + Left
     $WALL_BIN prev
 EOF
 fi
